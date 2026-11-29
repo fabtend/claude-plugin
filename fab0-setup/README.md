@@ -9,7 +9,7 @@
 
 It ships no copy of the pipeline format and no recipes: both are fab0's own, served by `guide`, where "set up the github-issue recipe" finds them.
 
-It needs the `fab0` plugin, which connects Claude Code to fab0, and installs it with it. The skill calls the `fab0` plugin's tools, so you sign in once, there. This version, 4.0.0, needs the `fab0` plugin 3.0.0 or later and a fab0 server on contract v5, as `mcp.fab0.dev` is: an earlier server has no `guide` tool for the skill to read. Putting or retiring a pipeline, or setting a secret, needs the account's admin: the owner of a user account, or an `admin` of the organization.
+It needs the `fab0` plugin, which connects Claude Code to fab0, and installs it with it. The skill calls the `fab0` plugin's tools, so you sign in once, there. This version, 5.0.0, needs the `fab0` plugin 3.0.0 or later and a fab0 server on contract v6: an earlier server has no `uses` and no catalog, and one before v5 has no `guide` tool for the skill to read. Putting or retiring a pipeline, or setting a secret, needs the account's admin: the owner of a user account, or an `admin` of the organization.
 
 ## Install
 
