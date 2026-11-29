@@ -2,10 +2,10 @@
 name: fab0-pipelines
 description: Keeps a team's fab0 pipelines in their repository. Writes or changes one pipeline at a time from the person's description, a recipe fab0's guide holds or a pipeline fab0 already holds, reading the format from fab0's guide tool; validates it with fab0 until no error is left and puts it; commits its file (.fab0/pipelines/<name>.yml) through a pull request; once it is merged, puts every pipelines file of the repository and offers to retire the pipelines no file holds any more; and gives the setup script's commands for the labels, issue types and GitHub webhook the pipelines need. Use when the person keeps or wants their fab0 pipelines in a repository, asks to write, change, fix or explain a fab0 pipeline or a pipelines file there, asks to put a repository's pipelines after a merge or to retire one, or asks to prepare their GitHub for fab0.
 license: MIT
-compatibility: Needs the fab0 MCP server, from the fab0 plugin 3.0.0 or later, which fab0-setup installs, and a fab0 server on contract v5, whose guide tool it reads. Committing the file needs git and the GitHub CLI (gh) signed in as the person; setting a secret needs curl in the person's own shell, and adding a webhook Node and gh there.
+compatibility: Needs the fab0 MCP server, from the fab0 plugin 3.0.0 or later, which fab0-setup installs, and a fab0 server on contract v6, whose guide tool it reads and which takes uses and the catalog. Committing the file needs git and the GitHub CLI (gh) signed in as the person; setting a secret needs curl in the person's own shell, and adding a webhook Node and gh there.
 metadata:
-  version: "9"
-  plugin: "4.0.0"
+  version: "10"
+  plugin: "5.0.0"
 ---
 
 # Write a fab0 pipeline
@@ -19,6 +19,7 @@ fab0's own server teaches fab0: a person can set fab0 up and write a pipeline by
 | Topic | Read it for |
 | --- | --- |
 | `pipelines` | the file, every top-level key, states, transitions and signals, `start`, the limits, and a whole pipeline that validates |
+| `factory` | the path for a new factory and for a system to adopt, from the inventory to the ledger |
 | `executors` | `manual`, `http` and `claude-routine`, the step id, a routine's setup |
 | `github` | how GitHub's events reach a tenant, every `github.` signal and its fields, linking, and the rules for a merge |
 | `rights` | what an agent's step id may do, and `executor:<name>` in `by` |
@@ -26,14 +27,15 @@ fab0's own server teaches fab0: a person can set fab0 up and write a pipeline by
 | `problems` | every validation code, what it means and its fix |
 | `recipes`, `recipes/<name>` | the tested pipelines, and each one's file |
 
-Always read `pipelines`. Read the others when the pipeline uses them. `guide` needs no sign-in; `whoami`, `validate_pipeline`, `put_pipeline` and `remove_pipeline`, the other fab0 tools this skill calls, need the person signed in on the fab0 plugin's server.
+Always read `pipelines`. Read the others when the pipeline uses them. `guide` needs no sign-in; `whoami`, `validate_pipeline`, `put_pipeline`, `put_catalog` and `remove_pipeline`, the other fab0 tools this skill calls, need the person signed in on the fab0 plugin's server.
 
 ## Rules
 
 - Write only what `guide` describes. Never invent a key, a signal, a field or a value, and don't write fab0's format from memory: it changes with the server, and `guide` answers what the server takes. If the person asks for something a pipeline can't say (an expression, a template, fab0 writing to GitHub), tell them, and offer the nearest thing it can.
-- One pipeline at a time: one YAML document. In a file of several, leave every other document exactly as it is, byte for byte: each document's text is its pipeline's version.
+- One pipeline at a time: one YAML document. In a file of several, leave every other document exactly as it is, byte for byte: each document's text is its pipeline's version. The map (`.fab0/FACTORY.md`) is the one view of them all, and is agreed first.
 - fab0 decides nothing. Every decision is a state that waits for a signal; ask the person who sends it, and name them in `by`.
 - A secret's value never passes through you. Never ask for it, read it, print it, or put it in a file, a tool call or a command you run. The person sets it from their own shell, with the command you give them (3).
+- Never write, rewrite or shorten a worker's instructions: a skill, an agent, a role file, or any text that tells an agent how to do its work, not in `with` and not in a file, not even a short one, even when the person asks. A station names workers the person chose or created; a station with no worker is left out of the draft and reported to the person as a gap.
 - Retire a pipeline only when the person says yes to it by name. `remove_pipeline` stops new runs of it at once.
 - Use the person's own `git` and `gh`. For every change on GitHub, use the REST API (`gh api`), never GraphQL. Never push to the default branch unless the person tells you to.
 
@@ -46,19 +48,39 @@ Its `accounts` are the GitHub accounts the person is an admin of that hold no pi
 Start from one of:
 
 - **The person's description**, or their raw ideas.
-- **A recipe**, a tested pipeline fab0's guide holds. `guide` with the topic `recipes` lists them, and `recipes/<name>` answers one with its pipelines file. A recipe names the people, repositories and skills it was tested with (`your-login`, `reviewer-login`): replace each with the person's own, and name only skills their repository holds or will hold. Change as little else as you can.
+- **A recipe**, a tested pipeline fab0's guide holds. `guide` with the topic `recipes` lists them, and `recipes/<name>` answers one with its pipelines file. A recipe names the people, repositories and skills it was tested with (`your-login`, `reviewer-login`): replace each with the person's own, and name only workers the inventory holds (2). Change as little else as you can.
 - **A pipeline fab0 holds**, to change. fab0 keeps its text where it came from: a file of the repository (6), or the file the person put. Read that text. Call `validate_pipeline` with `tenant` and `name` for the report fab0 stored for its active version: its `version`, and the errors and warnings it was put with. Then call `validate_pipeline` with the text (as in 3): when its document's `version` equals the stored one, the text is what runs. If they differ, or the person has no text, tell them, and write the pipeline again from the description.
+- **A new factory**: a line of stations the person wants built, whose workers they choose or create.
+- **An existing system to adopt**: agents, skills, plugins and role files that work together by hand or by convention.
 
-A step's `with` is the pipeline's message to whoever works it. When a step should follow one of the repository's skills, name it, as `with: { skill: <name> }`, from the folders of `.claude/skills/` in the person's checkout, or in another repository with `gh api repos/<owner>/<repo>/contents/.claude/skills --jq '.[].name'`. A step needs no `with`.
+For a new factory and for a system to adopt, call `guide` with the topic `factory` and follow it, one step at a time: this skill holds no copy of it. What this skill adds to it is what needs a shell: the inventory below, read from the repositories and the installed plugins, the write-time check (2), and the map, kept as a file of the repository (6).
+
+**The inventory.** Before you write a step, list the person's workers, whatever you start from:
+
+- `.claude/agents/` and `.claude/skills/` of the person's repository, and of each repository the person names: from the checkout, or, for one not checked out, with `gh api repos/<owner>/<repo>/contents/.claude/skills --jq '.[].name'` and `gh api repos/<owner>/<repo>/contents/.claude/agents --jq '.[].name'`, reading an agent's file for the `name` its frontmatter gives; a command of `.claude/commands/` is a skill, named by the name the harness runs it by;
+- the installed plugins, from `claude plugin list --json`, with each plugin's skills and agents, read from its folder when the list doesn't give them: `uses` writes them as `<plugin>:<skill>` and `<plugin>:<agent>`, and the plugin itself as `<name>@<marketplace>`;
+- the role or order-of-work documents the person points to: read them for who does what and in which order, and look for each worker they name in the lists above.
+
+Each entry has its kind (`skill`, `agent` or `plugin`), its name as `uses` writes it, and where it lives (the repository, the plugin or the account). A worker a document names that no list holds is not in the inventory: tell the person. This list is the inventory the `factory` topic begins with, and the catalog below: the two are one list.
+
+**The catalog.** The inventory is the tenant's catalog of workers. Once you have it, and when the person is the tenant's admin, offer to put it in fab0 as the tenant's catalog of workers, so that a put warns of a name in `uses` the catalog lacks (`unknown-worker`, 5). Show the list first: each entry's kind (`skill`, `agent` or `plugin`), its name as `uses` writes it, and where it lives (the repository, the plugin or the account), never a worker's text. Only once the person says yes, call `put_catalog` with that list and `tenant`. It replaces the tenant's whole catalog, so a list that leaves out a worker the catalog held drops it: say so before the put. For an account that is no tenant yet (see above), `put_catalog` answers `not-found` until the first `put_pipeline` makes it one: put the catalog right after that put instead, then validate the file again with `tenant` (3) for its `unknown-worker` warnings. A tenant without a catalog gets no `unknown-worker`; the catalog is optional.
 
 Ask only what the start doesn't answer and `guide`'s `pipelines` topic can't default:
 
 - what starts a run: a person (`on: api`), a GitHub event, with the label or issue type it needs, or a signed webhook from another service (`ext.*`). `github.*` signals reach fab0 from the repositories where the fab0 GitHub App is installed, and, with or without the App, from a repository or an organization whose own webhook posts to a `github` source of the tenant (7); another service sends `ext.*` signals through a `signed` source's signed webhook;
-- each step: who or what works it (a routine, a service, or people's queue), and what its `with` tells them, if anything;
+- each step: who or what works it (a routine, a service, or people's queue), which workers of the inventory it names in `uses`, and the few facts its `with` carries, if any;
 - each decision: who makes it, as GitHub logins, and where it leads;
 - what ends a run, as success and as failure.
 
 Tell the person which defaults you used for everything else.
+
+**The map.** For a new factory and for a system to adopt, once you have the inventory and these answers, draw the whole factory before any pipeline, in the Markdown file `.fab0/FACTORY.md`. It holds:
+
+- a Mermaid diagram of the lines: each pipeline and its stations, its gates and who decides each, what starts a run and what ends one, their child links (`children: { pipeline }`), and the hand starts, each a run that a step starts because its executor has `rights: runs`, and each start left to a person;
+- each station's role, its executor, and the workers it names in `uses`;
+- the ledger of the inventory: each worker bound to its pipeline, state and role, or left out with the reason the person gave, and each gap, with the station that waits for it.
+
+It holds no worker's instructions: a worker is named, never described beyond a few words. Show the person the map, and change it until they agree, before you write any pipeline. Then write the pipelines one at a time (2 to 5), and bring the map up to date when one of them changes what it draws.
 
 ## 2. Write
 
@@ -66,6 +88,12 @@ Write one document, from the start you chose and what `guide` answered:
 
 - A new file begins with the modeline, `# yaml-language-server: $schema=https://schema.fab0.dev/pipeline.v2.json`, on its first line. Keep it in a file that has one, and add it to one that doesn't.
 - The document begins with `version: 2` and its `name`. A new pipeline gets a file of its own, `.fab0/pipelines/<name>.yml`, holding only its document. A changed one is edited in place, in the file that holds it, which may be the legacy `.fab0/pipelines.yml` of several documents. In a repository, no other file may define the pipeline's name (6).
+- Name each step's workers in its state's `uses`: `skills`, `agents` and `plugins`, each name as the inventory has it. `with` holds only the few facts the line knows, such as a label: it is the pipeline's message, and never a worker's instructions. A step needs no `with`.
+- **The write-time check.** Never write a `uses` name you did not find in the inventory (1). For each executor, say whether its harness will hold each name the pipeline gives its steps. Tell the person each name its harness won't hold, or that you can't tell, before the put. What each harness holds:
+  - a `claude-routine` loads the `.claude/skills/` and `.claude/agents/` of the repositories its routine checks out, never user-level ones (`~/.claude/`), and takes plugins from the claude.ai account the routine runs as, not from the repository: a plugin it names must be installed there;
+  - a `manual` step is worked in the session of the person who claims it, which holds what that person has installed;
+  - an `http` executor is the person's own service, and what it holds is theirs to say.
+- A station with no worker is left out of the draft: list it to the person with the draft, as a gap.
 - Every state with `run` handles `done` and `failed`. Every state that waits on people has a `timeout` and handles it, unless a person always answers.
 - Give every decision its `by`, and name groups of people under `people`.
 - When the pipeline names a `github.` signal, follow `guide`'s `github` topic: a state that waits for a pull request's events needs a step before it that links the pull request, and a pipeline that waits on a pull request's events never ends a run on `github.issues.closed` without a `where` on `state_reason` that leaves out `completed`, since a merge closes the issue too.
@@ -75,7 +103,7 @@ Write one document, from the start you chose and what `guide` answered:
 
 ## 3. Validate until clean
 
-1. Call `validate_pipeline` with `tenant` and `text` when the person is an admin of the tenant, otherwise with `text` alone. `text` is the whole file, not only your document, so names are checked across documents. With `tenant`, fab0 adds the store's warnings (`secret-unset`, `unknown-pipeline`) to each valid document, as `put_pipeline` would, and stores nothing; a member is refused `forbidden`, so use `text` alone for them.
+1. Call `validate_pipeline` with `tenant` and `text` when the person is an admin of the tenant, otherwise with `text` alone. `text` is the whole file, not only your document, so names are checked across documents. With `tenant`, fab0 adds the store's warnings (`secret-unset`, `unknown-pipeline`, `github-without-app`, `unknown-worker`) to each valid document, as `put_pipeline` would, and stores nothing; a member is refused `forbidden`, so use `text` alone for them.
 2. If the answer has `problems`, a YAML error or a file cap, it has no documents: fix those first.
 3. For each error of your document, go to its `path` (and its `line`), and apply its `fix`. `adapter-signal` and `adapter-field` list the signals or fields to choose from. When a fix leaves a choice, take it from the code's row in `guide`'s `problems` topic, or ask the person.
 4. Call `validate_pipeline` again, the same way. Repeat until your document has no error.
@@ -107,14 +135,18 @@ Report each warning by its `path`, not by its `line`: a store warning's line is 
 - `unknown-pipeline`: the child pipeline isn't in the tenant yet. Write and put it too; until then, the step can't start that child.
 - `ext-unchecked`: the pipeline takes an `ext.` signal, whose fields fab0 can't check. Ask the person which fields the source's sender puts in its payload, and make each `where` name only those.
 - `github-without-app`: the pipeline waits on a `github.` signal, but the tenant has neither the fab0 GitHub App installed nor a `github` source, so GitHub's events don't reach it. There are two ways, and the person chooses: install the fab0 GitHub App on the account, which sends the events of every repository it is installed on, with nothing more to add; or, without the App, set a `github` source and add its webhook to the repository or the organization, with the setup script's command (7). Name both, and never tell the person they must install the App. The pipeline stays as it is either way: the signals are the same.
+- `with-large`: a state's `with` is over 2 KB. Instructions that long belong in a skill or agent the person chose or wrote: name it in the state's `uses`, and keep its instructions with it. Never write, rewrite or condense a worker's instructions into `with` yourself; if the person has no such skill or agent, say so as a gap.
+- `unknown-worker`: the name at the path (`states.<state>.uses.<list>.<index>`) is not in the tenant's catalog under its kind. Check the name against the inventory (1): correct a misspelt name, or, when the worker is real and new, add it to the list and put the catalog again with the person's yes. The put is not refused, but a step that names a worker its harness lacks fails naming it.
 - `secret-unset`: the executor at the path (`executors.<name>.secret`) has no secret set for its origin, so its steps fail with cause `refused` until the person sets it. Runs already started keep the version they began with; new runs use the one just put.
 
 ## 6. Commit
 
 When the person keeps their pipelines in a repository, they live in any number of files: one pipeline per file in `.fab0/pipelines/<name>.yml`, the convention for every new one, and the legacy `.fab0/pipelines.yml`, which may hold several. A repository may have both. What its default branch holds is what you put. Commit the file through a pull request:
 
-1. Create a branch (`git switch -c pipelines/<name>`), commit only the pipeline's file, and push the branch.
-2. Open the pull request with `gh api -X POST repos/<owner>/<repo>/pulls -f head=<branch> -f base=<default branch> -f title=<title> -f body=<body>`, not `gh pr create`. The default branch is `gh api repos/<owner>/<repo> --jq .default_branch`, and the body says what the pipeline does, as you described it in 4. Show the person its link.
+For a new or adopted factory, write the map as `.fab0/FACTORY.md` and commit it with the pipelines' files, on the same branch, in the same pull request. fab0 reads no map: it is the person's view of the factory, kept beside the pipelines it draws.
+
+1. Create a branch (`git switch -c pipelines/<name>`, or `factory/<name>` for a factory, after its root line), commit only the pipeline's file, or, for a factory, its pipelines' files and `.fab0/FACTORY.md`, and push the branch.
+2. Open the pull request with `gh api -X POST repos/<owner>/<repo>/pulls -f head=<branch> -f base=<default branch> -f title=<title> -f body=<body>`, not `gh pr create`. The default branch is `gh api repos/<owner>/<repo> --jq .default_branch`, and the body says what the pipeline does, as you described it in 4, or, for a factory, what each of its pipelines does and that `.fab0/FACTORY.md` draws them. Show the person its link.
 3. Once it is merged, put the repository's pipelines yourself, as below. A pipeline put in 4 and the same text put again are one version: the put changes nothing.
 
 **Put the repository's pipelines.** fab0 takes a repository's pipelines from you, through `put_pipeline`, and reads no file of the repository itself. A pipeline stays active until it is retired with `remove_pipeline`: a put never retires a name its file leaves out.
