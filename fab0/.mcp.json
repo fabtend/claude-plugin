@@ -1,5 +1,6 @@
 {
   "mcpServers": {
-    "fab0": { "type": "http", "url": "https://mcp.fab0.dev/mcp" }
+    "fab0": { "type": "http", "url": "https://mcp.faboo.dev/mcp" },
+    "fab0-step": { "type": "http", "url": "https://mcp.faboo.dev/mcp/step" }
   }
 }
