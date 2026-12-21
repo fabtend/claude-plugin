@@ -6,11 +6,6 @@
   },
   "plugins": [
     {
-      "name": "fab0-setup",
-      "source": "./fab0-setup",
-      "description": "Keeps your fab0 pipelines in your repository: commits each through a pull request, puts every file after a merge, and prepares your GitHub for them."
-    },
-    {
       "name": "fab0",
       "source": "./fab0",
       "description": "Connects Claude Code to fab0: your runs, your queue, the steps you work and the signals you send."
