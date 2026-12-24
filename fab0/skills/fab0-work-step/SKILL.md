@@ -5,7 +5,7 @@ description: Works one fab0 step from its step id, as fab0's worker. Use when th
 
 # Working a fab0 step
 
-A fab0 step is one piece of work in a job. fab0 hands it to you as one string, the step id, which is the only credential for that step: it needs no sign-in, and it dies when the step ends. A step taken from a project's queue also comes with its lease, a second secret that every call on that step carries. Work the step to its end with these two, and nothing else of fab0's.
+A fab0 step is one piece of work in a job. fab0 hands it to you as one string, the step id, the credential for that step: it needs no sign-in, and it dies when the step ends. A step taken from a project's queue also comes with its lease, a second credential that every call on that step carries. Work the step to its end with these two, and nothing else of fab0's.
 
 You speak to no person here. You decide nothing about the job: the line says what comes next, and your `complete` or `fail` is the step's whole answer.
 
