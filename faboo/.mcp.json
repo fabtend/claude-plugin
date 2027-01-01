@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "faboo": {
+      "type": "http",
+      "url": "${FABOO_MCP_URL:-https://mcp.faboo.dev/mcp}",
+      "headers": { "Faboo-Has-Skills": "run,build,convert,improve" }
+    }
+  }
+}

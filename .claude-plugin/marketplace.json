@@ -1,14 +1,14 @@
 {
-  "name": "fab0",
-  "description": "The fab0 plugin for Claude Code: your pipelines' runs, queue, steps and signals.",
+  "name": "faboo",
+  "description": "Faboo for Claude Code: run your lines, and see what each run took.",
   "owner": {
-    "name": "fab0"
+    "name": "Faboo"
   },
   "plugins": [
     {
-      "name": "fab0",
-      "source": "./fab0",
-      "description": "Connects Claude Code to fab0: your runs, your queue, the steps you work and the signals you send."
+      "name": "faboo",
+      "source": "./faboo",
+      "description": "Makes, installs and runs your lines with Faboo in Claude Code, and records what each step took: tokens, tools and time."
     }
   ]
 }
