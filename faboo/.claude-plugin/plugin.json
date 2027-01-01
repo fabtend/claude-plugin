@@ -1,0 +1,9 @@
+{
+  "name": "faboo",
+  "version": "4.0.0",
+  "description": "Makes, installs and runs your lines with Faboo in Claude Code, and records what each step took: tokens, tools and time.",
+  "author": { "name": "Faboo" },
+  "homepage": "https://fab0.dev",
+  "license": "MIT",
+  "keywords": ["faboo", "lines", "runs"]
+}
